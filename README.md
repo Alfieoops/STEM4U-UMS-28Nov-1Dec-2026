@@ -31,6 +31,9 @@ React + TypeScript + Vite, Supabase (Postgres + realtime), hosted on Vercel.
 All writes go through PIN-checked Postgres functions; tables are read-only to the public.
 Laptop/TV layout fits one screen (`src/index.css`); phones have their own profile (`src/mobile.css`).
 
+## Database
+Schema, server functions and setup steps are in [`supabase/`](supabase/README.md).
+
 ## Run locally
 ```bash
 npm install
