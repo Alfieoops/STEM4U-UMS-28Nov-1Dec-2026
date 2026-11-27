@@ -515,3 +515,25 @@ thead.sticky th { position: sticky; top: 0; background: var(--surface); z-index:
 .robot.out { background: rgba(255, 59, 47, .14); box-shadow: inset 0 0 0 1px rgba(255,59,47,.55); }
 .robot.out .out-clock { font-family: var(--display); font-style: italic; font-weight: 900; font-size: 22px; color: var(--red); }
 .robot .meta { font-size: 11px; color: var(--text-3); }
+/* Groups page on laptops/TVs: many groups = exactly 2 rows (16 groups -> 2 rows of 8), compact cards */
+@media (min-width: 900px) {
+  .groups-grid.two-rows { grid-template-columns: repeat(var(--gcols), minmax(0, 1fr)); grid-template-rows: repeat(2, auto); gap: 10px; align-items: stretch; }
+  .groups-grid.two-rows > .panel { padding: 10px 10px 8px; border-radius: 12px; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+  .groups-grid.two-rows .panel-title { font-size: 15px; }
+  .groups-grid.two-rows .spread { margin-bottom: 6px !important; flex-wrap: nowrap; gap: 6px; }
+  .groups-grid.two-rows .spread .small { font-size: 11px; white-space: nowrap; }
+  .groups-grid.two-rows .hide-c, .groups-grid.two-rows thead { display: none; }
+  .groups-grid.two-rows .tbl td { padding: 5px 4px; }
+  .groups-grid.two-rows .tbl td:first-child { width: 24px; padding-left: 0; }
+  .groups-grid.two-rows .team-cell b { font-size: 13px; line-height: 1.2; }
+  .groups-grid.two-rows .team-cell .school { display: none; }
+  .groups-grid.two-rows .pts { width: 30px; font-size: 15px; padding-right: 0; }
+  .groups-grid.two-rows .pos { width: 20px; height: 20px; font-size: 11px; }
+}
+@media (min-width: 900px) {
+  .groups-grid.two-rows { --g-fs: 13px; }
+  .groups-grid.two-rows .team-cell b { font-size: var(--g-fs); }
+  .groups-grid.two-rows .tbl td { padding: calc(var(--g-fs) * .3) 4px; }
+  .groups-grid.two-rows .pts { font-size: calc(var(--g-fs) * 1.1); }
+  .groups-grid.two-rows .panel-title { font-size: calc(var(--g-fs) * 1.1); }
+}
