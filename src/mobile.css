@@ -1,0 +1,125 @@
+/* =====================================================================
+   STEM4U · phone profile (below 900px wide)
+   Laptops and TVs use the one-screen frame in index.css.
+   Phones get: a slim top bar, a bottom tab bar, single-column pages,
+   card lists instead of wide tables, and a round-by-round knockout.
+   ===================================================================== */
+
+/* hidden on laptops and TVs */
+.tabbar, .sheet-bg, .mobile-only, .ko-mobile { display: none; }
+
+@media (max-width: 899px) {
+  .desk-only { display: none !important; }
+  .mobile-only { display: block; }
+
+  /* ---------- chrome ---------- */
+  .topbar { height: 52px; padding: 0 16px; padding-top: env(safe-area-inset-top); justify-content: space-between; }
+  .topbar .nav { display: none; }
+  .brand { font-size: 22px; }
+
+  .tabbar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+    display: grid; grid-template-columns: repeat(5, 1fr);
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+    background: rgba(5, 10, 29, 0.94);
+    backdrop-filter: saturate(140%) blur(12px);
+    border-top: 1px solid var(--hair);
+  }
+  .tabbar a, .tabbar button {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    min-height: 52px; border: 0; background: none; cursor: pointer;
+    color: var(--text-3); text-decoration: none; font-size: 11px; font-weight: 600; border-radius: 10px;
+  }
+  .tabbar svg { width: 22px; height: 22px; }
+  .tabbar a.active, .tabbar button.active { color: var(--yellow); }
+  .tabbar a.active svg { filter: drop-shadow(0 0 6px rgba(255, 210, 31, .5)); }
+
+  .sheet-bg { display: block; position: fixed; inset: 0; z-index: 29; background: rgba(2, 5, 16, .6); animation: fade .15s var(--ease); }
+  .sheet {
+    position: absolute; left: 10px; right: 10px; bottom: calc(76px + env(safe-area-inset-bottom));
+    background: var(--surface-2); border: 1px solid var(--hair-strong); border-radius: 16px; padding: 6px;
+    box-shadow: var(--shadow); animation: rise .2s var(--ease);
+  }
+  .sheet-row { display: flex; align-items: center; gap: 14px; min-height: 54px; padding: 0 14px; border-radius: 10px; color: var(--text); text-decoration: none; font-weight: 600; font-size: 16px; }
+  .sheet-row svg { width: 20px; height: 20px; color: var(--text-3); }
+  .sheet-row.active { background: var(--surface-3); }
+  .sheet-row.active svg { color: var(--yellow); }
+
+  /* ---------- page frame ---------- */
+  .page, .page.narrow, .page.wide { max-width: none; padding: 16px 14px calc(96px + env(safe-area-inset-bottom)); }
+  .page-head { margin-bottom: 14px; gap: 10px; }
+  .page-head p { font-size: 14px; margin-top: 6px; }
+  .ribbon { font-size: 18px; padding: 6px 16px; }
+  .panel { padding: 14px; border-radius: 14px; }
+  .panel > h3, .panel-title { font-size: 16px; }
+  .split, .stations { grid-template-columns: 1fr !important; }
+  .grid { gap: 12px; }
+  .modal-bg { align-items: end; padding: 0; }
+  .modal { width: 100%; border-radius: 18px 18px 0 0; max-height: 88vh; padding-bottom: calc(18px + env(safe-area-inset-bottom)); }
+
+  /* ---------- home ---------- */
+  .hero { padding: 4px 0 18px; }
+  .logo { font-size: 64px; }
+  .hero .tag { font-size: 14px; margin-top: 10px; }
+  .hero .facts { flex-direction: column; gap: 6px; font-size: 14px; }
+  .links { gap: 20px; }
+  .link-row { grid-template-columns: 40px 1fr 18px; padding: 12px 14px; }
+  .link-row .ic { width: 40px; height: 40px; }
+
+  /* ---------- live / station cards ---------- */
+  .srow { padding: 10px; gap: 10px; }
+  .srow .who b { font-size: 16px; }
+  .srow .score { font-size: 32px; }
+
+  /* "on the stations now" list: stack each line */
+  .station-line { grid-template-columns: 1fr auto; row-gap: 6px; }
+  .station-line > div { grid-column: 1 / -1; grid-row: 2; }
+  .station-line > div .row { margin-bottom: 4px; }
+
+  /* compact matchups in queues stay side by side but wrap nicely */
+  .vs.compact { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 8px; }
+  .vs.compact .team .nm { font-size: 13.5px; }
+
+  /* ---------- groups tables ---------- */
+  .groups-grid { grid-template-columns: 1fr; }
+
+  /* ---------- knockout: one round at a time ---------- */
+  .bracket { display: none; }
+  .ko-mobile { display: block; }
+  .ko-mobile .round-list { display: grid; gap: 10px; }
+  .ko-mobile .bm { --bm-fs: 16px; }
+  .ko-mobile .bm .r { font-size: 16px; padding: 10px 12px; }
+  .ko-mobile .bm-label { font-size: 12px; color: var(--text-3); margin: 0 0 4px 2px; }
+
+  /* ---------- register: contact, then teams, then submit ---------- */
+  .reg-form { display: flex !important; flex-direction: column; gap: 14px; }
+  .reg-form > .reg-contact { order: 1; }
+  .reg-form > .reg-teams { order: 2; }
+  .reg-form > .reg-submit { order: 3; }
+  .choice { grid-template-columns: 1fr 1fr; }
+
+  /* ---------- referee ---------- */
+  .ref-side { padding: 12px 8px; }
+  .ref-side .tname { font-size: 15px; }
+  .big-score { font-size: 60px; }
+  .ref-clock { font-size: 48px; }
+
+  /* ---------- admin: tables become cards ---------- */
+  .tbl.cards thead { display: none; }
+  .tbl.cards, .tbl.cards tbody { display: block; }
+  .tbl.cards tr { display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; padding: 12px 0; border-bottom: 1px solid var(--hair); }
+  .tbl.cards td { display: block; padding: 0; border: 0; }
+  .tbl.cards td[data-label]::before { content: attr(data-label) ' · '; color: var(--text-3); font-size: 12px; }
+  .tbl.cards td.card-main { grid-column: 1; }
+  .tbl.cards td.card-action { grid-column: 2; grid-row: 1; align-self: start; }
+  .tbl.cards td:not(.card-main):not(.card-action) { grid-column: 1 / -1; font-size: 13px; }
+  .panel.flat.fill.scroll:has(> .tbl.cards) { padding: 4px 14px; }
+}
+
+/* very small phones */
+@media (max-width: 360px) {
+  .tabbar a span, .tabbar button span { font-size: 10px; }
+  .logo { font-size: 54px; }
+  .big-score { font-size: 52px; }
+}
+@media (max-width: 899px) { .soccer-sides { grid-template-columns: 1fr !important; } }

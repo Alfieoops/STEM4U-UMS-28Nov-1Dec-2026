@@ -1,0 +1,9 @@
+node_modules
+dist
+.env.local
+.env
+ADMIN-PIN.txt
+.vercel
+.claude
+.impeccable
+.DS_Store
