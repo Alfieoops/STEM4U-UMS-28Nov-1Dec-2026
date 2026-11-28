@@ -56,10 +56,10 @@ function TeamsTab({ db, L, refresh }: { db: Db; L: L; refresh: () => void }) {
     (!q || (t.name + ' ' + L.schoolOf(t.id)).toLowerCase().includes(q.toLowerCase())))
 
   const csv = () => {
-    const rows = [['Team', 'School', 'Category', 'Group', 'Status', 'Members', 'Teacher/Guardian', 'Role', 'Phone']]
+    const rows = [['Team', 'School', 'Category', 'Group', 'Status', 'Leader', 'Members', 'Teacher/Guardian', 'Role', 'Phone']]
     for (const t of db.teams) {
       const p = priv?.teams[t.id]; const r = p?.registration_id ? regs.get(p.registration_id) : undefined
-      rows.push([t.name, L.schoolOf(t.id), L.category.get(t.category)?.name ?? '', t.group_id ? L.group.get(t.group_id)?.name ?? '' : '', t.status, (p?.members ?? []).join('; '), r?.coach_name ?? '', r?.coach_role ?? '', r?.coach_phone ?? ''])
+      rows.push([t.name, L.schoolOf(t.id), L.category.get(t.category)?.name ?? '', t.group_id ? L.group.get(t.group_id)?.name ?? '' : '', t.status, p?.members[0] ?? '', (p?.members ?? []).join('; '), r?.coach_name ?? '', r?.coach_role ?? '', r?.coach_phone ?? ''])
     }
     const blob = new Blob([rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n')], { type: 'text/csv' })
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'stem4u-teams.csv'; a.click()
@@ -79,7 +79,7 @@ function TeamsTab({ db, L, refresh }: { db: Db; L: L; refresh: () => void }) {
       </div>
       <div className="panel flat fill scroll">
         <table className="tbl cards">
-          <thead className="sticky"><tr><th>Team</th><th>Category</th><th>Group</th><th>Members</th><th>Teacher / Guardian</th><th></th></tr></thead>
+          <thead className="sticky"><tr><th>Team</th><th>Category</th><th>Group</th><th>Leader</th><th>Members</th><th>Teacher / Guardian</th><th></th></tr></thead>
           <tbody>
             {list.map((t) => {
               const p = priv?.teams[t.id]; const r = p?.registration_id ? regs.get(p.registration_id) : undefined
@@ -88,6 +88,7 @@ function TeamsTab({ db, L, refresh }: { db: Db; L: L; refresh: () => void }) {
                   <td className="card-main"><b>{t.name}</b><div className="muted small">{L.schoolOf(t.id)}</div></td>
                   <td><span className="row" style={{ gap: 4 }}><CatChips cat={L.category.get(t.category)} /></span></td>
                   <td data-label="Group">{t.group_id ? L.group.get(t.group_id)?.name : <span className="muted">–</span>}{t.status === 'withdrawn' && <span className="chip warn" style={{ marginLeft: 4 }}>Withdrawn</span>}</td>
+                  <td data-label="Leader"><b>{p?.members[0] ?? '–'}</b></td>
                   <td className="small" data-label="Members">{p?.members.join(', ')}</td>
                   <td className="small" data-label="Contact">{r ? <>{r.coach_name} <span className="muted">({r.coach_role})</span><div className="muted">{r.coach_phone}</div></> : ''}</td>
                   <td className="card-action"><button className="btn sm" onClick={() => setEdit(t)}>Edit</button></td>
@@ -120,7 +121,7 @@ function EditTeam({ team, members, db, onClose, onSaved }: { team: Team; members
         <label className="field"><span>Status</span>
           <select value={status} onChange={(e) => setStatus(e.target.value as Team['status'])}><option value="active">Active</option><option value="withdrawn">Withdrawn (opponents get walkovers)</option></select>
         </label>
-        <label className="field"><span>Members (one per line)</span><textarea value={mem} onChange={(e) => setMem(e.target.value)} /></label>
+        <label className="field"><span>Members (one per line, the first is the team leader)</span><textarea value={mem} onChange={(e) => setMem(e.target.value)} /></label>
         <ErrorBox error={error} />
         <div className="row">
           <button className="btn primary" disabled={busy} onClick={() => run(async () => {
