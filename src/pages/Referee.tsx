@@ -122,8 +122,9 @@ function MatchConsole({ m, L, offset, busy, act }: {
     const rr = m.round_results.slice(0, -1)
     return set({ round_results: rr, score_a: rr.filter((x) => x === 'a').length, score_b: rr.filter((x) => x === 'b').length })
   }
-  // Sumo: best of 3 rounds, done at 2. Soccer: full 10 minutes, no goal limit.
-  const leader = sumo ? (m.score_a >= 2 ? 'a' : m.score_b >= 2 ? 'b' : null) : null
+  // Sumo: best of 3 (first to 2); Sumo Advanced knockout: best of 5 (first to 3). Soccer: full 10 minutes, no goal limit.
+  const winAt = m.category === 'sumo_adv' && m.stage !== 'group' ? 3 : 2
+  const leader = sumo ? (m.score_a >= winAt ? 'a' : m.score_b >= winAt ? 'b' : null) : null
   const collide = (robot: string, action: string) => act('ref_collision', { p_match: m.id, p_robot: robot, p_action: action })
   const name = (s: 'a' | 'b') => L.teamName(s === 'a' ? m.team_a : m.team_b)
   const corner = (s: 'a' | 'b') => (s === 'a' ? 'Blue' : 'Red')
@@ -239,7 +240,7 @@ function MatchConsole({ m, L, offset, busy, act }: {
       {sumo && (
         <div className="panel sumo stack">
           <div className="spread">
-            <h3 className="panel-title" style={{ margin: 0 }}>{leader ? 'Rounds done' : `Who won round ${m.round_results.length + 1}?`} <span className="faint small" style={{ fontStyle: 'normal', fontFamily: 'var(--body)', fontWeight: 500 }}>Best of 3</span></h3>
+            <h3 className="panel-title" style={{ margin: 0 }}>{leader ? 'Rounds done' : `Who won round ${m.round_results.length + 1}?`} <span className="faint small" style={{ fontStyle: 'normal', fontFamily: 'var(--body)', fontWeight: 500 }}>Best of {winAt * 2 - 1}</span></h3>
             {m.round_results.length > 0 && <button className="btn sm ghost" disabled={busy} onClick={undoRound}><Undo2 aria-hidden />Undo round</button>}
           </div>
           {m.round_results.length > 0 && (
