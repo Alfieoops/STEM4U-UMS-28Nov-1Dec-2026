@@ -61,7 +61,7 @@ export function QueueList({ sport, db, L, limit }: { sport: 'sumo' | 'soccer'; d
           ))}
         </ol>
       )}
-      {waiting > 0 && <div className="small faint" style={{ marginTop: 8 }}>{waiting} more waiting for check-in</div>}
+      {waiting > 0 && <div className="small faint" style={{ marginTop: 8 }}>{waiting} more {waiting === 1 ? 'match' : 'matches'} waiting for check-in</div>}
     </div>
   )
 }
