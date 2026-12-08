@@ -76,7 +76,8 @@ export function useLookups(db: Db) {
     const station = new Map(db.stations.map((s) => [s.id, s]))
     const teamName = (id: string | null) => (id ? team.get(id)?.name ?? '?' : 'TBD')
     const schoolOf = (id: string | null) => (id ? school.get(team.get(id)?.school_id ?? '')?.name ?? '' : '')
-    return { team, school, group, category, station, teamName, schoolOf }
+    const checkedIn = (id: string | null) => !!(id && team.get(id)?.checked_in_at)
+    return { team, school, group, category, station, teamName, schoolOf, checkedIn }
   }, [db])
 }
 

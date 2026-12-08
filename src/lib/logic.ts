@@ -216,11 +216,19 @@ export function seedFromGroups(perGroupPicks: string[][]): string[] {
 
 // ---------------------------------------------------------------- queue
 
-/** Matches waiting for a station of this sport, in the order they will be called. */
-export function queueFor(sport: string, matches: Match[], sportOf: (cat: string) => string | undefined) {
+/**
+ * Matches waiting for a station of this sport, in the order they will be called.
+ * CR-001: a match only joins the queue when both teams have checked in (same rule as call_next).
+ */
+export function queueFor(sport: string, matches: Match[], sportOf: (cat: string) => string | undefined, isIn: (team: string) => boolean = () => true) {
   return matches
-    .filter((m) => m.status === 'pending' && m.team_a && m.team_b && sportOf(m.category) === sport)
+    .filter((m) => m.status === 'pending' && m.team_a && m.team_b && sportOf(m.category) === sport && isIn(m.team_a) && isIn(m.team_b))
     .sort((a, b) => a.round_level - b.round_level || a.queue_order - b.queue_order)
+}
+
+/** CR-001: matches of this sport that are ready except that a team has not checked in yet. */
+export function awaitingCheckIn(sport: string, matches: Match[], sportOf: (cat: string) => string | undefined, isIn: (team: string) => boolean) {
+  return matches.filter((m) => m.status === 'pending' && m.team_a && m.team_b && sportOf(m.category) === sport && (!isIn(m.team_a) || !isIn(m.team_b)))
 }
 
 export function busyTeams(matches: Match[]) {

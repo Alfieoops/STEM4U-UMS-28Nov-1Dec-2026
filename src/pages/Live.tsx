@@ -1,7 +1,7 @@
 import { useLocation } from 'react-router-dom'
 import type { PageProps } from '../App'
 import { useLookups, useServerOffset } from '../lib/data'
-import { queueFor } from '../lib/logic'
+import { awaitingCheckIn, queueFor } from '../lib/logic'
 import { Clock, Loading, MatchMeta, Matchup, PageHead, RobotsOut, ScoreRows, StatusChip } from '../components/ui'
 import type { Station } from '../lib/types'
 
@@ -45,7 +45,9 @@ export function StationCard({ s, db, L, offset }: { s: Station; db: PageProps['d
 }
 
 export function QueueList({ sport, db, L, limit }: { sport: 'sumo' | 'soccer'; db: PageProps['db']; L: L; limit: number }) {
-  const q = queueFor(sport, db.matches, (c) => L.category.get(c)?.sport).slice(0, limit)
+  const sportOf = (c: string) => L.category.get(c)?.sport
+  const q = queueFor(sport, db.matches, sportOf, L.checkedIn).slice(0, limit)
+  const waiting = awaitingCheckIn(sport, db.matches, sportOf, L.checkedIn).length
   return (
     <div className={'panel col ' + sport}>
       <h3>Up next · {sport === 'sumo' ? 'Sumo mats' : 'Soccer field'}</h3>
@@ -59,6 +61,7 @@ export function QueueList({ sport, db, L, limit }: { sport: 'sumo' | 'soccer'; d
           ))}
         </ol>
       )}
+      {waiting > 0 && <div className="small faint" style={{ marginTop: 8 }}>{waiting} more waiting for check-in</div>}
     </div>
   )
 }

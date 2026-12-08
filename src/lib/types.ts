@@ -40,6 +40,8 @@ export interface Team {
   group_id: string | null
   status: 'active' | 'withdrawn'
   created_at: string
+  /** CR-001: time the crew checked the team in on the day; null = not checked in. */
+  checked_in_at: string | null
 }
 
 /** Soccer robot: c = collisions since last penalty, n = penalties so far, until = end of current 1-minute timeout. */
