@@ -18,13 +18,15 @@ Saturday: group stage. Sunday: knockout (Round of 16 to the Final).
 | `/next` | Teams / parents | Find your team, see your next opponent and roughly when |
 | `/bracket` | Everyone | Knockout bracket, auto-advances winners |
 | `/referee` | Crew (PIN) | Per-station console: call matches, rounds/goals, timer, collisions, results |
-| `/admin` | Crew (PIN) | Teams, draw groups, late teams, build knockout, fix results, stations, PIN |
+| `/admin` | Crew (PIN) | Teams and check-in, draw groups, late teams, build knockout, fix results, stations, PIN |
 
 ### Match rules built in
 - **Sumo:** best of 3 rounds (Sumo Advanced knockout: best of 5), 2:30 per round, collision warnings per team.
 - **Soccer:** full 10 minutes (0–0 gets +5 min, max 20). 3 robots per team, each with its own
   collision counter; every 3rd collision = 1-minute timeout with its own countdown.
 - Timer is reference only and runs on server time, so every screen shows the same clock.
+- **Check-in (CR-001):** a match is only called when both teams have been checked in at the desk
+  (Admin → Teams). Queues show how many matches are held back for check-in.
 
 ## Stack
 React + TypeScript + Vite, Supabase (Postgres + realtime), hosted on Vercel.

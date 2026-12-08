@@ -46,8 +46,12 @@ function TeamsTab({ db, L, refresh }: { db: Db; L: L; refresh: () => void }) {
   const [q, setQ] = useState('')
   const [cat, setCat] = useState('all')
   const [edit, setEdit] = useState<Team | null>(null)
-  const { error, run } = useAction()
+  const { busy, error, run } = useAction()
   const load = () => run(async () => setPriv(await pinRpc<Private>('admin_data')))
+  // CR-001: crew check teams in on the day; only checked-in teams are called to a station
+  const checkIn = (t: Team, on: boolean) => run(async () => { await pinRpc('admin_check_in', { p_team: t.id, p_in: on }); refresh() })
+  const active = db.teams.filter((t) => t.status === 'active' && (cat === 'all' || t.category === cat))
+  const nIn = active.filter((t) => t.checked_in_at).length
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { load() }, [db.teams.length])
 
@@ -74,12 +78,12 @@ function TeamsTab({ db, L, refresh }: { db: Db; L: L; refresh: () => void }) {
           <option value="all">All categories</option>
           {db.categories.map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}
         </select>
-        <span className="muted small">{list.length} teams</span>
+        <span className="muted small">{list.length} teams · {nIn}/{active.length} checked in</span>
         <button className="btn sm" style={{ marginLeft: 'auto' }} onClick={csv} disabled={!priv}><Download aria-hidden />Download CSV</button>
       </div>
       <div className="panel flat fill scroll">
         <table className="tbl cards">
-          <thead className="sticky"><tr><th>Team</th><th>Category</th><th>Group</th><th>Leader</th><th>Members</th><th>Teacher / Guardian</th><th></th></tr></thead>
+          <thead className="sticky"><tr><th>Team</th><th>Category</th><th>Group</th><th>Leader</th><th>Members</th><th>Teacher / Guardian</th><th>Check-in</th><th></th></tr></thead>
           <tbody>
             {list.map((t) => {
               const p = priv?.teams[t.id]; const r = p?.registration_id ? regs.get(p.registration_id) : undefined
@@ -91,6 +95,9 @@ function TeamsTab({ db, L, refresh }: { db: Db; L: L; refresh: () => void }) {
                   <td data-label="Leader"><b>{p?.members[0] ?? '–'}</b></td>
                   <td className="small" data-label="Members">{p?.members.join(', ')}</td>
                   <td className="small" data-label="Contact">{r ? <>{r.coach_name} <span className="muted">({r.coach_role})</span><div className="muted">{r.coach_phone}</div></> : ''}</td>
+                  <td data-label="Check-in">{t.status === 'withdrawn' ? <span className="muted">–</span> : t.checked_in_at
+                    ? <button className="btn sm" disabled={busy} title="Undo check-in" onClick={() => checkIn(t, false)}><span className="chip ok">Checked in {new Date(t.checked_in_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span></button>
+                    : <button className="btn sm primary" disabled={busy} onClick={() => checkIn(t, true)}>Check in</button>}</td>
                   <td className="card-action"><button className="btn sm" onClick={() => setEdit(t)}>Edit</button></td>
                 </tr>
               )

@@ -4,7 +4,7 @@ import type { PageProps } from '../App'
 import { useLookups } from '../lib/data'
 import { queueFor, standings } from '../lib/logic'
 import { Loading, Matchup, PageHead, stageText } from '../components/ui'
-import { QueueList } from './Live'
+import { QueueList } from '../components/QueueList'
 import { MatchMeta, StatusChip } from '../components/ui'
 
 const MIN_PER_MATCH = 7
@@ -27,7 +27,7 @@ export default function Next({ db, loading }: PageProps) {
   const cat = team ? L.category.get(team.category) : undefined
   const mine = team ? db.matches.filter((m) => m.team_a === team.id || m.team_b === team.id) : []
   const current = mine.find((m) => m.status === 'called' || m.status === 'live')
-  const queue = cat ? queueFor(cat.sport, db.matches, (c) => L.category.get(c)?.sport) : []
+  const queue = cat ? queueFor(cat.sport, db.matches, (c) => L.category.get(c)?.sport, L.checkedIn) : []
   const upcoming = mine.filter((m) => m.status === 'pending').sort((a, b) => a.round_level - b.round_level || a.queue_order - b.queue_order)
   const stationsOfSport = db.stations.filter((s) => s.active && s.sport === cat?.sport).length || 1
   const done = mine.filter((m) => m.status === 'done')
@@ -83,9 +83,10 @@ export default function Next({ db, loading }: PageProps) {
                   <span>
                     <span className="small">Next · {stageText(m, L)}</span>
                     <b style={{ display: 'block', fontSize: 18, margin: '2px 0' }}>vs {opp(m)}</b>
+                    {!team.checked_in_at && team.status === 'active' && <span className="small" style={{ display: 'block', marginBottom: 4 }}><span className="chip warn">Not checked in</span> Report to the registration desk. You won't be called until you check in.</span>}
                     {pos >= 0
                       ? <span className="small">Number {pos + 1} in the {cat?.sport} queue, roughly {Math.max(0, Math.round((pos / stationsOfSport) * MIN_PER_MATCH))} min away. Stay near the mats.</span>
-                      : <span className="small">Not in the queue yet. It joins once both teams are known.</span>}
+                      : <span className="small">Not in the queue yet. It joins once both teams are known and checked in.</span>}
                   </span>
                 </div>
               )

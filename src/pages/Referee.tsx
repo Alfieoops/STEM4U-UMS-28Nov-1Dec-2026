@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { ChevronDown, ChevronUp, CircleDot, Goal, Lock, Megaphone, Pause, Play, RotateCcw, Undo2 } from 'lucide-react'
 import type { PageProps } from '../App'
 import { useLookups, useServerOffset } from '../lib/data'
-import { busyTeams, queueFor } from '../lib/logic'
+import { awaitingCheckIn, busyTeams, queueFor } from '../lib/logic'
 import { pinRpc } from '../lib/supabase'
 import { Clock, ErrorBox, Loading, MatchMeta, Matchup, Modal, PageHead, PenaltyClock, ROBOTS, penaltyLeft, useAction } from '../components/ui'
 import { useTick } from '../lib/data'
@@ -53,7 +53,9 @@ function StationConsole({ db, refresh, station, onChange, logout }: { db: PagePr
   const match = db.matches.find((m) => m.station_id === station.id && (m.status === 'called' || m.status === 'live'))
   const lastDone = db.matches.filter((m) => m.station_id === station.id && m.status === 'done').sort((a, b) => (b.finished_at ?? '').localeCompare(a.finished_at ?? ''))[0]
   const busySet = busyTeams(db.matches)
-  const queue = queueFor(station.sport, db.matches, (c) => L.category.get(c)?.sport)
+  const sportOf = (c: string) => L.category.get(c)?.sport
+  const queue = queueFor(station.sport, db.matches, sportOf, L.checkedIn)
+  const waiting = awaitingCheckIn(station.sport, db.matches, sportOf, L.checkedIn).length
   const ready = queue.filter((m) => !busySet.has(m.team_a!) && !busySet.has(m.team_b!))
 
   return (
@@ -83,6 +85,7 @@ function StationConsole({ db, refresh, station, onChange, logout }: { db: PagePr
           <div className={'panel col fill ' + station.sport}>
             <h3>Ready to play <span className="faint tnum">({ready.length})</span></h3>
             {ready.length === 0 && <div className="small muted">Every waiting team is playing on another station, or the round isn't finished yet. Check again in a moment.</div>}
+            {waiting > 0 && <div className="small"><span className="chip warn">{waiting} {waiting === 1 ? 'match' : 'matches'} waiting for check-in</span> Ask the desk to check those teams in.</div>}
             <div className="stack-s list-scroll">
               {ready.slice(0, 20).map((m, i) => (
                 <div key={m.id} className="spread" style={{ paddingBottom: 10, borderBottom: '1px solid rgba(120,170,255,.08)' }}>
