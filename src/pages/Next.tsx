@@ -4,7 +4,7 @@ import type { PageProps } from '../App'
 import { useLookups } from '../lib/data'
 import { queueFor, standings } from '../lib/logic'
 import { Loading, Matchup, PageHead, stageText } from '../components/ui'
-import { QueueList } from './Live'
+import { QueueList } from '../components/QueueList'
 import { MatchMeta, StatusChip } from '../components/ui'
 
 const MIN_PER_MATCH = 7
